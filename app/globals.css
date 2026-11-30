@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../components/rsvp/rsvp.css";
 
 :root {
   --background: #faf7f2;

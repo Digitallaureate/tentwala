@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { SearchBar } from "@/components/search-bar";
 
 type SiteHeaderProps = {
-  active?: "home" | "about" | "services" | "gallery" | "book-now";
+  active?: "home" | "about" | "services" | "gallery" | "rsvp" | "book-now";
 };
 
 const navItems = [
@@ -14,6 +14,7 @@ const navItems = [
   { href: "/about", label: "About us", key: "about" },
   { href: "/services", label: "Services", key: "services" },
   { href: "/gallery", label: "Gallery", key: "gallery" },
+  { href: "/rsvp", label: "RSVP", key: "rsvp" },
 ] as const;
 
 export function SiteHeader({ active }: SiteHeaderProps) {
@@ -26,12 +27,14 @@ export function SiteHeader({ active }: SiteHeaderProps) {
       : pathname.startsWith("/about")
         ? "about"
         : pathname.startsWith("/services")
-        ? "services"
-        : pathname.startsWith("/gallery")
-          ? "gallery"
-          : pathname.startsWith("/contact")
-            ? "book-now"
-            : undefined);
+          ? "services"
+          : pathname.startsWith("/gallery")
+            ? "gallery"
+            : pathname.startsWith("/rsvp")
+              ? "rsvp"
+              : pathname.startsWith("/contact")
+                ? "book-now"
+                : undefined);
 
   function closeMenu() {
     setIsMenuOpen(false);

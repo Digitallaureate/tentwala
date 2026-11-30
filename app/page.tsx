@@ -7,6 +7,7 @@ import { HowItWorks } from "@/components/home/how-it-works";
 import { SectionHeading } from "@/components/home/section-heading";
 import { HomeCategoryPreview } from "@/components/home-category-preview";
 import { HomeProducts } from "@/components/home-products";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -36,6 +37,11 @@ export default function Home() {
         <HowItWorks />
 
         <EventGallery />
+
+        <section className="rsvp-home-section">
+          <div><p className="rsvp-eyebrow">A beautiful beginning</p><h2>Your engagement. Your people.<br />One simple RSVP.</h2><p>Create a personal invitation with the couple’s photos, share one link, and keep guest responses and meal counts together.</p></div>
+          <Link className="rsvp-button" href="/rsvp">Explore engagement RSVP →</Link>
+        </section>
 
         <CtaSection />
       </div>

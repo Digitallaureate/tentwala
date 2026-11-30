@@ -1,5 +1,7 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+Engagement RSVP is available at `/rsvp`. See [RSVP setup and operation](docs/rsvp-setup.md) for Firebase credentials, host accounts, access rules, and verification.
+
 ## Getting Started
 
 First, run the development server:
