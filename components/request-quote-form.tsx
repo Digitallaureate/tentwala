@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import {
   addDoc,
   collection,
@@ -11,6 +11,8 @@ import {
   where,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { track } from "@/lib/analytics";
+import { getAttribution } from "@/lib/attribution";
 import { GoogleMapsLocationPicker } from "@/components/google-maps-location-picker";
 import {
   buildQuotationPayload,
@@ -303,7 +305,18 @@ export function RequestQuoteForm({
     return unsubscribe;
   }, [initialProductId, selectedCategoryId, selectedEventTypeId]);
 
+  const hasStartedQuote = useRef(false);
+
+  function trackQuoteStart() {
+    if (!hasStartedQuote.current) {
+      hasStartedQuote.current = true;
+      track("quote_start");
+    }
+  }
+
   function handleCategoryChange(nextCategoryId: string) {
+    trackQuoteStart();
+    track("quote_step", { step: "category", category_id: nextCategoryId });
     setIsLoadingProducts(Boolean(nextCategoryId));
     setSelectedCategoryId(nextCategoryId);
     setSelectedEventTypeId("");
@@ -314,6 +327,7 @@ export function RequestQuoteForm({
   }
 
   function handleEventTypeChange(nextEventTypeId: string) {
+    track("quote_step", { step: "event_type", event_type_id: nextEventTypeId });
     setSelectedEventTypeId(nextEventTypeId);
     setSelectedProducts(
       buildSelectedProductState(products, nextEventTypeId, initialProductId)
@@ -388,6 +402,13 @@ export function RequestQuoteForm({
     setError("");
     setSuccessMessage("");
 
+    // Open the tab during the click; browsers block pop-ups opened after a save.
+    const whatsappTab = window.open("", "_blank");
+
+    if (whatsappTab) {
+      whatsappTab.opener = null;
+    }
+
     try {
       const payload = buildQuotationPayload({
         budgetTier,
@@ -406,11 +427,23 @@ export function RequestQuoteForm({
         event_date: eventDate,
       };
 
+      const attribution = getAttribution();
+
       await addDoc(quotationRequestsRef, {
         ...payload,
         ...extraDetails,
+        ...(attribution ? { attribution } : {}),
         created_at: serverTimestamp(),
       });
+
+      track("generate_lead", {
+        currency: "INR",
+        value: estimatedTotals.minimum,
+        category_id: selectedCategoryId,
+        event_type_id: selectedEventTypeId,
+        budget_tier: budgetTier,
+      });
+      hasStartedQuote.current = false;
 
       const whatsappMessage = [
         buildWhatsAppMessage(payload),
@@ -423,9 +456,11 @@ export function RequestQuoteForm({
         whatsappMessage
       )}`;
 
-      const popup = window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+      track("whatsapp_open", { source: "quote_form" });
 
-      if (!popup) {
+      if (whatsappTab && !whatsappTab.closed) {
+        whatsappTab.location.replace(whatsappUrl);
+      } else {
         window.location.assign(whatsappUrl);
       }
 
@@ -458,6 +493,7 @@ export function RequestQuoteForm({
         return resetState;
       });
     } catch (submitError) {
+      whatsappTab?.close();
       console.error(submitError);
       setError(
         submitError instanceof Error
@@ -498,6 +534,7 @@ export function RequestQuoteForm({
         <form
           className="lg:w-[61.4cqw] lg:shrink-0"
           noValidate
+          onChangeCapture={trackQuoteStart}
           onSubmit={handleSubmit}
         >
           <SectionTitle>Personal Details</SectionTitle>
@@ -624,7 +661,13 @@ export function RequestQuoteForm({
                         <Chip
                           key={tier.key}
                           isSelected={tier.key === budgetTier}
-                          onClick={() => setBudgetTier(tier.key)}
+                          onClick={() => {
+                            setBudgetTier(tier.key);
+                            track("quote_step", {
+                              step: "budget",
+                              budget_tier: tier.key,
+                            });
+                          }}
                         >
                           {tier.label}
                         </Chip>

@@ -417,9 +417,16 @@ export function buildQuotationPayload({
     event_type_id: selectedEventType.id,
     event_type_name: selectedEventType.name,
     event_location: eventLocation.address.trim(),
-    event_location_latitude: eventLocation.latitude,
-    event_location_longitude: eventLocation.longitude,
-    event_location_place_id: eventLocation.placeId,
+    // Firestore rejects undefined values, so add map details only when present.
+    ...(eventLocation.latitude !== undefined
+      ? { event_location_latitude: eventLocation.latitude }
+      : {}),
+    ...(eventLocation.longitude !== undefined
+      ? { event_location_longitude: eventLocation.longitude }
+      : {}),
+    ...(eventLocation.placeId
+      ? { event_location_place_id: eventLocation.placeId }
+      : {}),
     event_location_source: eventLocation.source,
     name: name.trim(),
     notes: notes.trim(),

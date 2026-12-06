@@ -2,6 +2,7 @@
 
 import { FormEvent, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { track } from "@/lib/analytics";
 
 export function SearchBar({
   initialQuery = "",
@@ -33,6 +34,7 @@ export function SearchBar({
         return;
       }
 
+      track("search", { search_term: normalizedQuery.slice(0, 100) });
       router.push(`/search?q=${encodeURIComponent(normalizedQuery)}`);
     });
   }

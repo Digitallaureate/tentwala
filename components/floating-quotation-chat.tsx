@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { QuotationChatbot } from "@/components/quotation-chatbot";
+import { track } from "@/lib/analytics";
 
 export function FloatingQuotationChat() {
   const [isOpen, setIsOpen] = useState(false);
@@ -24,7 +25,12 @@ export function FloatingQuotationChat() {
         className={`floating-action-button items-center ${
           isOpen ? "hidden sm:inline-flex" : "inline-flex"
         } justify-center justify-center text-sm font-semibold transition hover:-translate-y-0.5 hover:brightness-105`}
-        onClick={() => setIsOpen((current) => !current)}
+        onClick={() => {
+          if (!isOpen) {
+            track("chat_open");
+          }
+          setIsOpen(!isOpen);
+        }}
         type="button"
       >
         <span className="block text-sm font-semibold tracking-[0.01em] sm:text-base">

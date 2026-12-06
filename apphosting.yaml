@@ -22,3 +22,16 @@ runConfig:
   # See https://firebase.google.com/docs/app-hosting/configure#secret-parameters
   # - variable: MY_SECRET
   #   secret: mySecretRef
+
+# Public values the production build needs.
+env:
+  - variable: NEXT_PUBLIC_WHATSAPP_NUMBER
+    value: "919852824875"
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID
+    value: "G-8CNL99LZG2"
+    availability:
+      - BUILD
+      - RUNTIME

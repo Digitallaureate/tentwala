@@ -1605,6 +1605,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { track } from "@/lib/analytics";
 import {
   appendChatMessageRecord,
   createChatSessionRecord,
@@ -1988,6 +1989,10 @@ export function QuotationChatbot({
      * sent separately to the API and must not be duplicated in recentMessages.
      */
     const previousMessages = messages;
+
+    if (!previousMessages.some((message) => message.sender === "user")) {
+      track("chat_first_message");
+    }
 
     setTextInput("");
     setIsSending(true);

@@ -11,6 +11,7 @@ import {
   where,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { track } from "@/lib/analytics";
 import {
   ProductCard,
   productCardClassName,
@@ -67,6 +68,16 @@ export function CategoryDetail({ slug }: { slug: string }) {
   const [isProductsLoading, setIsProductsLoading] = useState(true);
   const [error, setError] = useState("");
   const categoryId = category?.id;
+  const categoryName = category?.name;
+
+  useEffect(() => {
+    if (categoryId) {
+      track("view_category", {
+        category_id: categoryId,
+        category_name: categoryName,
+      });
+    }
+  }, [categoryId, categoryName]);
 
   useEffect(() => {
     const categoryQuery = query(

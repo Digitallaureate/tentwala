@@ -11,6 +11,7 @@ import {
   where,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { track } from "@/lib/analytics";
 import { getMinimumListedPrice } from "@/components/product-card";
 import {
   DetailBreadcrumb,
@@ -192,6 +193,7 @@ export function ProductDetail({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const productId = product?.id;
+  const productName = product?.name;
   const productLayer = product?.layer;
   const ownCategoryId = product?.category_ids[0];
   const categoryId =
@@ -246,6 +248,14 @@ export function ProductDetail({
 
     return unsubscribe;
   }, [slug]);
+
+  useEffect(() => {
+    if (productId) {
+      track("view_item", {
+        items: [{ item_id: productId, item_name: productName }],
+      });
+    }
+  }, [productId, productName]);
 
   // Items shown on the page: core bundles for an event, component items for a bundle.
   useEffect(() => {
